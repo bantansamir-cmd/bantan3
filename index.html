@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بنتن للمقاولات | Bantan Contracting - نظام إدارة المشاريع والمقاولات</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              navy: '#0F172A',
+              slate: '#1E293B',
+              gold: '#D97706',
+              bronze: '#B45309',
+              goldLight: '#FEF3C7',
+              concrete: '#F8FAFC'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+      color: #FFFFFF;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+      main {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- ==================== HEADER (الترويسة الرسمية) ==================== -->
+  <header class="sticky top-0 z-50 bg-brand-navy text-white shadow-2xl border-b-2 border-brand-gold no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <!-- Brand Identity & Architectural SVG Logo -->
+      <div class="flex items-center gap-3 shrink-0 cursor-pointer" onclick="switchTab('dashboard')">
+        <svg class="w-12 h-12 sm:w-14 sm:h-14 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار بنتن للمقاولات Bantan Contracting">
+          <rect x="6" y="6" width="108" height="108" rx="24" fill="#1E293B" stroke="#D97706" stroke-width="3.5"/>
+          <path d="M22 92H98" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+          <!-- Architectural Towers -->
+          <path d="M32 92V44L48 34V92H32Z" fill="#0F172A" stroke="#F8FAFC" stroke-width="2"/>
+          <path d="M52 92V26L72 38V92H52Z" fill="#D97706"/>
+          <path d="M76 92V52L90 44V92H76Z" fill="#0F172A" stroke="#D97706" stroke-width="2"/>
+          <!-- Windows & Structural Lines -->
+          <line x1="58" y1="42" x2="58" y2="84" stroke="#0F172A" stroke-width="2.5"/>
+          <line x1="65" y1="45" x2="65" y2="84" stroke="#0F172A" stroke-width="2.5"/>
+          <line x1="38" y1="50" x2="43" y2="50" stroke="#D97706" stroke-width="2"/>
+          <line x1="38" y1="60" x2="43" y2="60" stroke="#D97706" stroke-width="2"/>
+          <line x1="38" y1="70" x2="43" y2="70" stroke="#D97706" stroke-width="2"/>
+          <!-- Monogram B -->
+          <circle cx="88" cy="28" r="13" fill="#0F172A" stroke="#D97706" stroke-width="2"/>
+          <text x="88" y="33" text-anchor="middle" fill="#F8FAFC" font-size="14" font-weight="900" font-family="Cairo, sans-serif">B</text>
+        </svg>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-black tracking-tight text-white leading-none">بنتن للمقاولات</h1>
+            <span class="hidden md:inline-block bg-brand-gold/20 text-amber-300 border border-brand-gold/40 text-[10px] font-extrabold px-2 py-0.5 rounded-full">الإنشاءات • التشطيبات • الإزالة</span>
+          </div>
+          <p class="text-[11px] sm:text-xs font-extrabold tracking-widest text-brand-gold mt-1" dir="ltr">BANTAN CONTRACTING</p>
+        </div>
+      </div>
+
+      <!-- Active Project Filter -->
+      <div class="hidden lg:flex items-center bg-brand-slate border border-slate-700 rounded-xl px-3 py-1.5 gap-2">
+        <span class="text-xs text-amber-400 font-bold">🏗️ نطاق العرض:</span>
+        <select id="globalProjectSelect" onchange="filterByGlobalProject()" class="bg-transparent text-white text-xs font-bold focus:outline-none cursor-pointer">
+          <option value="all" class="bg-brand-navy">جميع مشاريع مؤسسة بنتن للمقاولات</option>
+        </select>
+      </div>
+
+      <!-- Header Quick Actions -->
+      <div class="flex items-center gap-2">
+        <button onclick="openModal('projectModal')" class="bg-brand-gold hover:bg-brand-bronze text-white text-xs sm:text-sm font-extrabold px-3 sm:px-4 py-2 rounded-xl shadow transition flex items-center gap-1">
+          <span>+</span><span>مشروع جديد</span>
+        </button>
+        <button onclick="window.print()" class="bg-brand-slate hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm font-bold px-2.5 sm:px-3.5 py-2 rounded-xl transition" title="طباعة التقرير الحالي">
+          🖨️ <span class="hidden sm:inline">طباعة</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs (7 Core Tabs) -->
+    <nav class="bg-brand-slate border-t border-slate-800">
+      <div class="max-w-7xl mx-auto px-2 sm:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5">
+        <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn active shrink-0 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm text-slate-200 hover:bg-slate-700/70 transition flex items-center gap-1.5">
+          <span>📊</span><span>لوحة القيادة</span>
+        </button>
+        <button onclick="switchTab('projects')" id="btn-projects" class="tab-btn shrink-0 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm text-slate-200 hover:bg-slate-700/70 transition flex items-center gap-1.5">
+          <span>🏗️</span><span>المشاريع والمواقع</span>
+        </button>
+        <button onclick="switchTab('boq')" id="btn-boq" class="tab-btn shrink-0 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm text-slate-200 hover:bg-slate-700/70 transition flex items-center gap-1.5">
+          <span>📐</span><span>جدول الكميات والتسعير</span>
+        </button>
+        <button onclick="switchTab('certificates')" id="btn-certificates" class="tab-btn shrink-0 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm text-slate-200 hover:bg-slate-700/70 transition flex items-center gap-1.5">
+          <span>🧾</span><span>المستخلصات والأوامر التغييرية</span>
+        </button>
+        <button onclick="switchTab('procurement')" id="btn-procurement" class="tab-btn shrink-0 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm text-slate-200 hover:bg-slate-700/70 transition flex items-center gap-1.5">
+          <span>🧱</span><span>المشتريات ومواد البناء</span>
+        </button>
+        <button onclick="switchTab('letters')" id="btn-letters" class="tab-btn shrink-0 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm text-slate-200 hover:bg-slate-700/70 transition flex items-center gap-1.5">
+          <span>✉️</span><span>الخطابات والمهل والعقود</span>
+        </button>
+        <button onclick="switchTab('guide')" id="btn-guide" class="tab-btn shrink-0 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm text-amber-300 font-bold hover:bg-slate-700/70 transition flex items-center gap-1.5">
+          <span>📘</span><span>دليل المستخدم التفاعلي</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-5 z-50 hidden bg-brand-navy text-white border-r-4 border-brand-gold px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2 no-print">
+      <span id="toastIcon">✅</span>
+      <span id="toastMsg">تم حفظ البيانات بنجاح</span>
+    </div>
+
+    <!-- ==================== TAB 1: DASHBOARD (لوحة القيادة) ==================== -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <!-- Executive Banner -->
+      <div class="bg-gradient-to-l from-brand-navy via-brand-slate to-brand-navy rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-slate-700 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="bg-brand-gold text-white text-[11px] font-black px-3 py-0.5 rounded-full">منظومة إدارة المقاولات الهندسية والميدانية</span>
+          <h2 class="text-xl sm:text-2xl font-black">مرحباً بك في نظام إدارة المشاريع — بنتن للمقاولات</h2>
+          <p class="text-xs sm:text-sm text-slate-300">متابعة مركزية شاملة لأعمال الإنشاءات المعمارية، التشطيبات الفاخرة، مشاريع الإزالة والهدم، والمستخلصات المالية.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0 no-print">
+          <button onclick="switchTab('boq')" class="bg-brand-gold hover:bg-brand-bronze text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition">+ تسعير مقايسة</button>
+          <button onclick="switchTab('certificates')" class="bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-white/20 transition">+ إصدار مستخلص</button>
+          <button onclick="switchTab('guide')" class="bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-amber-400/30 transition">📘 دليل الاستخدام</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 border-r-4 border-r-brand-navy">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-slate-500">المشاريع النشطة</span>
+            <span class="text-xl">🏗️</span>
+          </div>
+          <p id="kpiProjectsCount" class="text-2xl font-black text-brand-navy mt-2">4 <span class="text-xs font-bold text-slate-500">مشاريع</span></p>
+          <p class="text-xs text-emerald-600 font-bold mt-1">إنشاءات عظم • تشطيبات • إزالة</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 border-r-4 border-r-brand-gold">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-slate-500">إجمالي قيمة العقود الجارية</span>
+            <span class="text-xl">💼</span>
+          </div>
+          <p id="kpiTotalContracts" class="text-2xl font-black text-brand-navy mt-2">19,450,000 <span class="text-xs font-bold text-slate-500">ر.س</span></p>
+          <p class="text-xs text-slate-500 font-bold mt-1">شاملة الأوامر التغييرية المعتمدة</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 border-r-4 border-r-emerald-500">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-slate-500">المستخلصات المعتمدة</span>
+            <span class="text-xl">🧾</span>
+          </div>
+          <p id="kpiApprovedCerts" class="text-2xl font-black text-emerald-700 mt-2">11,280,000 <span class="text-xs font-bold text-slate-500">ر.س</span></p>
+          <p class="text-xs text-emerald-600 font-bold mt-1">نسبة التحصيل المالي 58%</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 border-r-4 border-r-rose-500">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-slate-500">المهل والالتزامات العاجلة</span>
+            <span class="text-xl">⏳</span>
+          </div>
+          <p id="kpiUrgentDeadlines" class="text-2xl font-black text-rose-600 mt-2">2 <span class="text-xs font-bold text-slate-500">تنبيهات</span></p>
+          <p class="text-xs text-rose-600 font-bold mt-1">تتطلب إجراءً خلال 7 أيام</p>
+        </div>
+      </div>
+
+      <!-- Progress vs Budget + Urgent Deadlines -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Projects Progress & Budget Chart -->
+        <div class="lg:col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-black text-base sm:text-lg text-brand-navy">📈 مؤشر الإنجاز الفعلي مقابل الصرف المالي للمشاريع</h3>
+            <button onclick="switchTab('projects')" class="text-xs font-bold text-brand-gold hover:underline no-print">إدارة المشاريع ←</button>
+          </div>
+          <div id="dashboardProgressList" class="space-y-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Urgent Letters & Quick Actions -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+          <div>
+            <h3 class="font-black text-base sm:text-lg text-brand-navy mb-3">🔔 المهل التعاقدية والإشعارات القادمة</h3>
+            <div id="dashboardDeadlinesList" class="space-y-2.5 text-xs">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-brand-navy text-white space-y-2.5 no-print">
+            <p class="text-xs font-extrabold text-amber-400">⚡ اختصارات العمليات السريعة</p>
+            <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+              <button onclick="openModal('projectModal')" class="bg-brand-slate hover:bg-slate-700 p-2 rounded-lg text-right transition">+ إضافة مشروع</button>
+              <button onclick="openModal('poModal')" class="bg-brand-slate hover:bg-slate-700 p-2 rounded-lg text-right transition">+ أمر شراء مواد</button>
+              <button onclick="openModal('certModal')" class="bg-brand-slate hover:bg-slate-700 p-2 rounded-lg text-right transition">+ مستخلص جديد</button>
+              <button onclick="openModal('letterModal')" class="bg-brand-slate hover:bg-slate-700 p-2 rounded-lg text-right transition">+ خطاب رسمي</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PROJECTS & SITES (المشاريع والمواقع) ==================== -->
+    <section id="tab-projects" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-brand-navy">المشاريع والمواقع الهندسية (Projects & Sites)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">إدارة مشاريع البناء العظم، التشطيبات المعمارية الفاخرة، الإزالة والهدم، والبنية التحتية.</p>
+        </div>
+        <button onclick="openModal('projectModal')" class="bg-brand-gold hover:bg-brand-bronze text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition shrink-0 no-print">+ إضافة مشروع جديد</button>
+      </div>
+
+      <!-- Category Filter Buttons -->
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <button onclick="filterProjects('all', this)" class="proj-cat-btn bg-brand-navy text-white text-xs font-extrabold px-3.5 py-2 rounded-xl">جميع المشاريع</button>
+        <button onclick="filterProjects('إنشاءات عظم', this)" class="proj-cat-btn bg-white text-slate-700 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-slate-50">إنشاءات عظم</button>
+        <button onclick="filterProjects('تشطيبات فاخرة', this)" class="proj-cat-btn bg-white text-slate-700 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-slate-50">تشطيبات فاخرة</button>
+        <button onclick="filterProjects('إزالة وهدم', this)" class="proj-cat-btn bg-white text-slate-700 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-slate-50">إزالة وهدم</button>
+        <button onclick="filterProjects('بنية تحتية', this)" class="proj-cat-btn bg-white text-slate-700 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-slate-50">بنية تحتية</button>
+      </div>
+
+      <!-- Projects Cards Grid -->
+      <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BOQ & PRICING (جدول الكميات والتسعير) ==================== -->
+    <section id="tab-boq" class="tab-panel hidden space-y-5">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-brand-navy">جدول الكميات والمقايسات والتسعير (BOQ & Pricing)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">حاسبة بنود المقاولات (حفر، خرسانة مسلحة، مباني، لياسة، تشطيبات، إزالة وترحيل مخلفات) مع الضريبة 15%.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <select id="boqProjectSelect" onchange="renderBoqTable()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-extrabold text-brand-navy">
+            <option value="all">جميع المشاريع (المقايسة المجمعة)</option>
+          </select>
+          <button onclick="window.print()" class="bg-brand-navy hover:bg-brand-slate text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition">🖨️ طباعة عرض السعر</button>
+        </div>
+      </div>
+
+      <!-- Add New BOQ Item Bar -->
+      <form onsubmit="addBoqItem(event)" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end no-print">
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-extrabold text-slate-600 mb-1">بيان البند الهندسي</label>
+          <input type="text" id="boqDesc" required placeholder="مثال: أعمال إزالة خرسانة مسلحة وترحيل المخلفات" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold">
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold text-slate-600 mb-1">التصنيف</label>
+          <select id="boqCat" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold">
+            <option value="إزالة وهدم">إزالة وهدم</option>
+            <option value="حفر وخرسانة">حفر وخرسانة</option>
+            <option value="مباني ولياسة">مباني ولياسة</option>
+            <option value="تشطيبات ودهانات">تشطيبات ودهانات</option>
+            <option value="كهرباء وسباكة">كهرباء وسباكة</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-600 mb-1">الوحدة</label>
+            <select id="boqUnit" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 text-xs font-bold">
+              <option value="م³">م³</option>
+              <option value="م²">م²</option>
+              <option value="م.ط">م.ط</option>
+              <option value="مقطوعية">مقطوعية</option>
+              <option value="طن">طن</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-600 mb-1">الكمية</label>
+            <input type="number" id="boqQty" value="100" min="1" step="any" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 text-xs font-bold">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold text-slate-600 mb-1">سعر الوحدة (ر.س)</label>
+          <input type="number" id="boqPrice" value="150" min="1" step="any" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold">
+        </div>
+        <div>
+          <button type="submit" class="w-full bg-brand-gold hover:bg-brand-bronze text-white font-extrabold text-xs py-2.5 rounded-xl shadow transition">+ إضافة للمقايسة</button>
+        </div>
+      </form>
+
+      <!-- BOQ Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-brand-navy text-white text-xs">
+                <th class="py-3.5 px-4 font-extrabold">م</th>
+                <th class="py-3.5 px-4 font-extrabold">بيان البند والمواصفات الفنية</th>
+                <th class="py-3.5 px-4 font-extrabold">التصنيف</th>
+                <th class="py-3.5 px-4 font-extrabold">الوحدة</th>
+                <th class="py-3.5 px-4 font-extrabold">الكمية</th>
+                <th class="py-3.5 px-4 font-extrabold">فئة السعر (ر.س)</th>
+                <th class="py-3.5 px-4 font-extrabold">الإجمالي (ر.س)</th>
+                <th class="py-3.5 px-4 font-extrabold no-print">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="boqTableBody" class="divide-y divide-slate-200">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Totals Footer -->
+        <div class="bg-slate-50 p-5 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div class="text-xs text-slate-600 space-y-1">
+            <p class="font-extrabold text-brand-navy">مؤسسة بنتن للمقاولات — Bantan Contracting</p>
+            <p>الأسعار تشمل توريد المواد والمصنعيات والعمالة الفنية والمعدات وفق الكود السعودي للبناء (SBC).</p>
+          </div>
+          <div class="w-full sm:w-80 bg-brand-navy text-white p-4 rounded-xl space-y-1.5 text-xs">
+            <div class="flex justify-between"><span class="text-slate-300">المجموع قبل الضريبة:</span><span id="boqSubTotal" class="font-extrabold">0.00 ر.س</span></div>
+            <div class="flex justify-between text-amber-300"><span>ضريبة القيمة المضافة (15% VAT):</span><span id="boqVat" class="font-extrabold">0.00 ر.س</span></div>
+            <div class="border-t border-slate-700 pt-1.5 flex justify-between text-sm font-black text-brand-gold"><span>الإجمالي النهائي للمقايسة:</span><span id="boqGrandTotal">0.00 ر.س</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CERTIFICATES & VARIATIONS (المستخلصات والأوامر التغييرية) ==================== -->
+    <section id="tab-certificates" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-brand-navy">المستخلصات المالية والأوامر التغييرية (Certificates & Variations)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">إدارة المستخلصات الجارية والختامية، احتساب استقطاع ضمان حسن التنفيذ (10%)، والأوامر التغييرية (VO).</p>
+        </div>
+        <button onclick="openModal('certModal')" class="bg-brand-gold hover:bg-brand-bronze text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition shrink-0 no-print">+ إصدار مستخلص / أمر تغييري</button>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-brand-navy text-white text-xs">
+                <th class="py-3.5 px-4 font-extrabold">رقم المستخلص</th>
+                <th class="py-3.5 px-4 font-extrabold">المشروع</th>
+                <th class="py-3.5 px-4 font-extrabold">النوع</th>
+                <th class="py-3.5 px-4 font-extrabold">نسبة الإنجاز</th>
+                <th class="py-3.5 px-4 font-extrabold">القيمة الإجمالية</th>
+                <th class="py-3.5 px-4 font-extrabold">الاستقطاع (10%)</th>
+                <th class="py-3.5 px-4 font-extrabold">الصافي المستحق</th>
+                <th class="py-3.5 px-4 font-extrabold">الحالة</th>
+                <th class="py-3.5 px-4 font-extrabold no-print">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="certsTableBody" class="divide-y divide-slate-200">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: PROCUREMENT & MATERIALS (المشتريات ومواد البناء) ==================== -->
+    <section id="tab-procurement" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-brand-navy">المشتريات ومواد البناء والمعدات (Procurement & Materials)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">كتالوج مواد البناء المعتمدة، مقارنة عروض الموردين، وأوامر الشراء وسندات الاستلام بالموقع.</p>
+        </div>
+        <button onclick="openModal('poModal')" class="bg-brand-navy hover:bg-brand-slate text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition shrink-0 no-print">+ إصدار أمر شراء (PO)</button>
+      </div>
+
+      <!-- Materials Catalog Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+          <span class="bg-slate-100 text-brand-navy text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">خرسانة وأسمنت</span>
+          <h3 class="font-black text-sm text-brand-navy">خرسانة جاهزة عيار 400 مقاوم</h3>
+          <p class="text-xs text-slate-500">أفضل عرض مورد: مصنع اليمامة للخرسانة</p>
+          <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+            <span class="font-black text-brand-gold">265 ر.س / م³</span>
+            <button onclick="quickPo('خرسانة جاهزة عيار 400', 265)" class="text-xs font-extrabold text-brand-navy hover:text-brand-gold no-print">طلب توريد ←</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+          <span class="bg-slate-100 text-brand-navy text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">حديد التسليح</span>
+          <h3 class="font-black text-sm text-brand-navy">حديد تسليح سابك (12 - 20 مم)</h3>
+          <p class="text-xs text-slate-500">أفضل عرض مورد: شركة الفوزان لمواد البناء</p>
+          <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+            <span class="font-black text-brand-gold">2,890 ر.س / طن</span>
+            <button onclick="quickPo('حديد تسليح سابك', 2890)" class="text-xs font-extrabold text-brand-navy hover:text-brand-gold no-print">طلب توريد ←</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+          <span class="bg-amber-50 text-brand-bronze text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">تشطيبات فاخرة</span>
+          <h3 class="font-black text-sm text-brand-navy">رخام كريم مارفل إسباني نخب أول</h3>
+          <p class="text-xs text-slate-500">أفضل عرض مورد: معرض الرخام المعماري</p>
+          <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+            <span class="font-black text-brand-gold">340 ر.س / م²</span>
+            <button onclick="quickPo('رخام كريم مارفل إسباني', 340)" class="text-xs font-extrabold text-brand-navy hover:text-brand-gold no-print">طلب توريد ←</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+          <span class="bg-rose-50 text-rose-700 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">معدات إزالة وهدم</span>
+          <h3 class="font-black text-sm text-brand-navy">حفار بوكلين بمطرقة تكسير + قلاب</h3>
+          <p class="text-xs text-slate-500">أفضل عرض مورد: مؤسسة المعدات الثقيلة</p>
+          <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+            <span class="font-black text-brand-gold">1,450 ر.س / يوم</span>
+            <button onclick="quickPo('حفار بوكلين بمطرقة تكسير', 1450)" class="text-xs font-extrabold text-brand-navy hover:text-brand-gold no-print">طلب توريد ←</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Purchase Orders Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 font-black text-sm text-brand-navy">سجل أوامر الشراء وسندات الاستلام بالموقع (Purchase Orders)</div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-brand-navy text-white text-xs">
+                <th class="py-3 px-4 font-extrabold">رقم الطلب</th>
+                <th class="py-3 px-4 font-extrabold">المادة / المعدة</th>
+                <th class="py-3 px-4 font-extrabold">المورد</th>
+                <th class="py-3 px-4 font-extrabold">المشروع المستلم</th>
+                <th class="py-3 px-4 font-extrabold">القيمة (ر.س)</th>
+                <th class="py-3 px-4 font-extrabold">حالة التوريد</th>
+                <th class="py-3 px-4 font-extrabold no-print">سند الاستلام</th>
+              </tr>
+            </thead>
+            <tbody id="poTableBody" class="divide-y divide-slate-200">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: LETTERS, DEADLINES & CONTRACTS (الخطابات والمهل والعقود) ==================== -->
+    <section id="tab-letters" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-brand-navy">الخطابات الرسمية والمهل التعاقدية (Letters & Deadlines)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">إدارة محاضر استلام المواقع، إشعارات المهل، والخطابات الرسمية الصادرة باسم «بنتن للمقاولات».</p>
+        </div>
+        <button onclick="openModal('letterModal')" class="bg-brand-gold hover:bg-brand-bronze text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition shrink-0 no-print">+ إنشاء خطاب رسمي</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Letters & Deadlines List -->
+        <div class="lg:col-span-2 space-y-3" id="lettersListContainer">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Official Letterhead Preview Box -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border-2 border-brand-navy space-y-3">
+          <div class="flex items-center justify-between border-b-2 border-brand-gold pb-3">
+            <div>
+              <p class="font-black text-sm text-brand-navy">بنتن للمقاولات</p>
+              <p class="text-[10px] font-extrabold text-brand-gold" dir="ltr">BANTAN CONTRACTING</p>
+            </div>
+            <span class="text-[11px] font-bold text-slate-500">مراسلة رسمية معتمدة</span>
+          </div>
+          <div id="letterPreviewContent" class="text-xs text-slate-700 leading-relaxed space-y-2 min-h-[200px]">
+            <p class="font-extrabold text-brand-navy">الموضوع: محضر استلام موقع وبدء أعمال التنفيذ</p>
+            <p>السادة / مكتب الاستشارات الهندسية المحترمين،،،</p>
+            <p>تحية طيبة وبعد،، نفيدكم نحن مؤسسة <strong>بنتن للمقاولات (Bantan Contracting)</strong> باستلام موقع المشروع جاهزاً وخالياً من العوائق، وقد تم البدء في أعمال التجهيز والرفع المساحي وفق الجدول الزمني المعتمد.</p>
+            <p class="pt-3 font-extrabold text-brand-navy">وتفضلوا بقبول فائق الاحترام والتقدير،،،</p>
+            <p class="text-brand-bronze font-bold">إدارة المشاريع — بنتن للمقاولات</p>
+          </div>
+          <button onclick="window.print()" class="w-full bg-brand-navy hover:bg-brand-slate text-white font-extrabold text-xs py-2.5 rounded-xl transition no-print">🖨️ طباعة الخطاب على الورق الرسمي</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: INTERACTIVE USER GUIDE (دليل المستخدم التفاعلي خطوة بخطوة) ==================== -->
+    <section id="tab-guide" class="tab-panel hidden space-y-6">
+      <!-- Guide Header & Live Search -->
+      <div class="bg-gradient-to-l from-brand-navy to-brand-slate text-white p-5 sm:p-6 rounded-2xl shadow-lg border border-slate-700">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="bg-brand-gold text-white text-xs font-black px-3 py-1 rounded-full">المرجع التدريبي والإرشادي خطوة بخطوة</span>
+            <h2 class="text-xl sm:text-2xl font-black mt-2">دليل المستخدم الشامل — نظام بنتن للمقاولات</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">شرح تفصيلي لكيفية استخدام التطبيق خطوة بخطوة، إدارة المقايسات، المستخلصات، المشتريات، والخطابات.</p>
+          </div>
+          <div class="w-full md:w-80 no-print">
+            <input type="text" id="guideSearchInput" onkeyup="searchGuide()" placeholder="🔍 ابحث في الدليل (مستخلص، مقايسة، إزالة)..." class="w-full bg-white text-brand-navy placeholder-slate-400 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-gold">
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Start 4-Step Visual Guide -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <h3 class="text-base sm:text-lg font-black text-brand-navy mb-4">🚀 جولة البداية السريعة (Quick Start في 4 خطوات)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200 space-y-1.5">
+            <span class="inline-block bg-brand-gold text-white font-black px-2.5 py-0.5 rounded-full">الخطوة 1</span>
+            <h4 class="font-black text-sm text-brand-navy">تأسيس المشروع وتحديد نوعه</h4>
+            <p class="text-slate-600 leading-relaxed">اضغط على زر <strong>(+ مشروع جديد)</strong> في الأعلى، واختر تخصص المشروع (إنشاءات عظم، تشطيبات فاخرة، أو إزالة وهدم) وحدد الميزانية والمهندس المشرف.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <span class="inline-block bg-brand-navy text-white font-black px-2.5 py-0.5 rounded-full">الخطوة 2</span>
+            <h4 class="font-black text-sm text-brand-navy">إعداد المقايسة وجدول الكميات</h4>
+            <p class="text-slate-600 leading-relaxed">انتقل لتبويب <strong>(جدول الكميات والتسعير)</strong> وأضف بنود الحفر، الخرسانة، التشطيبات أو الإزالة؛ ليحسب النظام الإجمالي والضريبة 15% آلياً.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <span class="inline-block bg-brand-navy text-white font-black px-2.5 py-0.5 rounded-full">الخطوة 3</span>
+            <h4 class="font-black text-sm text-brand-navy">توريد المواد وإدارة المهل</h4>
+            <p class="text-slate-600 leading-relaxed">اطلب الخرسانة والحديد ومعدات الإزالة من تبويب <strong>(المشتريات ومواد البناء)</strong>، وراقب المهل التعاقدية في تبويب <strong>(الخطابات والمهل)</strong>.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-1.5">
+            <span class="inline-block bg-emerald-600 text-white font-black px-2.5 py-0.5 rounded-full">الخطوة 4</span>
+            <h4 class="font-black text-sm text-brand-navy">إصدار واعتماد المستخلصات</h4>
+            <p class="text-slate-600 leading-relaxed">افتح تبويب <strong>(المستخلصات والأوامر التغييرية)</strong> لإصدار المستخلص الجاري أو الختامي مع خصم 10% ضمان حسن التنفيذ واعتماده بضغطة زر.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guide Sidebar + Chapters -->
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+        <!-- Responsive Collapsible TOC on Mobile / Sticky Sidebar on Desktop -->
+        <aside class="lg:col-span-1 lg:sticky lg:top-28 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden no-print">
+          <button type="button" onclick="toggleMobileToc()" class="w-full lg:hidden flex items-center justify-between px-4 py-3 bg-brand-navy text-white text-xs font-extrabold">
+            <span>📑 فهرس فصول الدليل (اضغط للفتح/الطي)</span>
+            <span id="tocArrow">▼</span>
+          </button>
+          <div class="hidden lg:block px-4 py-3 bg-brand-navy text-white text-xs font-extrabold">
+            📑 فهرس فصول الدليل التفاعلي
+          </div>
+          <ul id="guideTocList" class="hidden lg:block p-3 space-y-1.5 text-xs font-bold text-slate-700">
+            <li><a href="#chap-nav" onclick="closeMobileToc()" class="block px-3 py-2 rounded-lg hover:bg-amber-50 hover:text-brand-bronze">1. القوائم والتنقل وحفظ البيانات</a></li>
+            <li><a href="#chap-tabs" onclick="closeMobileToc()" class="block px-3 py-2 rounded-lg hover:bg-amber-50 hover:text-brand-bronze">2. شرح التبويبات الستة بالتفصيل</a></li>
+            <li><a href="#chap-workflow" onclick="closeMobileToc()" class="block px-3 py-2 rounded-lg hover:bg-amber-50 hover:text-brand-bronze">3. دورة العمل المتكاملة (Workflow)</a></li>
+            <li><a href="#chap-faq" onclick="closeMobileToc()" class="block px-3 py-2 rounded-lg hover:bg-amber-50 hover:text-brand-bronze">4. الأسئلة الشائعة ونصائح الاحتراف</a></li>
+          </ul>
+        </aside>
+
+        <!-- Detailed Chapters -->
+        <div class="lg:col-span-3 space-y-5">
+          <!-- Chapter 1 -->
+          <article id="chap-nav" class="guide-card scroll-mt-36 bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <h3 class="text-base sm:text-lg font-black text-brand-navy border-b border-slate-100 pb-2">1. القوائم والتنقل السريع وحفظ البيانات تلقائياً</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              تم تصميم واجهة تطبيق <strong>بنتن للمقاولات (Bantan Contracting)</strong> لتكون سهلة الاستخدام سواء في المكتب الهندسي أو في موقع العمل عبر الجوال والتابلت:
+            </p>
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-700 list-disc list-inside">
+              <li><strong>شريط الترويسة العلوي:</strong> يحتوي على شعار المؤسسة، ومبدّل <strong>نطاق العرض</strong> لتصفية البيانات حسب مشروع محدد، وزر <strong>(+ مشروع جديد)</strong> وزر <strong>(طباعة)</strong> لتصدير التقارير والمقايسات.</li>
+              <li><strong>شريط التبويبات السبعة:</strong> يتيح التنقل الفوري دون إعادة تحميل الصفحة، مع تمييز التبويب النشط باللون الذهبي المعماري.</li>
+              <li><strong>الحفظ التلقائي (LocalStorage):</strong> جميع المشاريع، بنود المقايسات، المستخلصات، أوامر الشراء، والخطابات التي تضيفها أو تعدلها تُحفظ تلقائياً في متصفحك.</li>
+            </ul>
+          </article>
+
+          <!-- Chapter 2 -->
+          <article id="chap-tabs" class="guide-card scroll-mt-36 bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <h3 class="text-base sm:text-lg font-black text-brand-navy border-b border-slate-100 pb-2">2. شرح تفصيلي لكل تبويب وأزراره وعملياته</h3>
+            <div class="space-y-3 text-xs sm:text-sm">
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+                <p class="font-black text-brand-navy">📊 أولاً: لوحة القيادة (Dashboard)</p>
+                <p class="text-slate-600 mt-1">تعرض 4 بطاقات أداء رئيسية (المشاريع النشطة، قيمة العقود، المستخلصات المعتمدة، المهل العاجلة)، بالإضافة إلى رسم مقارن بين نسبة الإنجاز الفعلي ونسبة الصرف المالي لكل مشروع.</p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+                <p class="font-black text-brand-navy">🏗️ ثانياً: المشاريع والمواقع (Projects & Sites)</p>
+                <p class="text-slate-600 mt-1">تستعرض بطاقات جميع المشاريع مع أزرار تصفية حسب التخصص (إنشاءات عظم، تشطيبات فاخرة، إزالة وهدم، بنية تحتية)، وتتيح تحديث نسبة الإنجاز للمشروع مباشرة.</p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+                <p class="font-black text-brand-navy">📐 ثالثاً: جدول الكميات والتسعير (BOQ & Pricing)</p>
+                <p class="text-slate-600 mt-1">حاسبة مقايسات هندسية متكاملة؛ أدخل بيان البند، التصنيف، الوحدة (م³، م²، م.ط، طن)، الكمية، وسعر الوحدة ليتم حساب الإجمالي وضريبة القيمة المضافة 15% وإصدار عرض سعر جاهز للطباعة.</p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+                <p class="font-black text-brand-navy">🧾 رابعاً: المستخلصات والأوامر التغييرية (Certificates & Variations)</p>
+                <p class="text-slate-600 mt-1">تتيح إنشاء مستخلصات جارية أو ختامية أو أوامر تغييرية (VO)، وتحتسب آلياً استقطاع ضمان حسن التنفيذ (10%) وصافي المبلغ المستحق، مع زر لاعتماد المستخلص وتحديث المؤشرات المالية فوراً.</p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+                <p class="font-black text-brand-navy">🧱 خامساً: المشتريات ومواد البناء (Procurement & Materials)</p>
+                <p class="text-slate-600 mt-1">يضم كتالوج أسعار لأهم مواد البناء ومعدات الإزالة، مع إمكانية إصدار أمر شراء (PO) بضغطة زر وتأكيد استلام المواد في الموقع.</p>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+                <p class="font-black text-brand-navy">✉️ سادساً: الخطابات والمهل والعقود (Letters & Deadlines)</p>
+                <p class="text-slate-600 mt-1">ينظم المراسلات الرسمية ومحاضر استلام المواقع مع عداد تنازلي للأيام المتبقية على كل مهلة تعاقدية، ومعاينة جاهزة للطباعة على ورق «بنتن للمقاولات» الرسمي.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Chapter 3 -->
+          <article id="chap-workflow" class="guide-card scroll-mt-36 bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <h3 class="text-base sm:text-lg font-black text-brand-navy border-b border-slate-100 pb-2">3. دورة العمل القياسية المتكاملة للمشروع (End-to-End Workflow)</h3>
+            <ol class="space-y-2 text-xs sm:text-sm text-slate-700 list-decimal list-inside">
+              <li><strong>مرحلة الدراسة والتسعير:</strong> تسعير كافة البنود (بما فيها أعمال الإزالة والترحيل أو العظم والتشطيب) في <em>جدول الكميات</em> وطباعة عرض السعر للعميل.</li>
+              <li><strong>مرحلة التعاقد واستلام الموقع:</strong> تسجيل المشروع في <em>المشاريع والمواقع</em> وإصدار <em>محضر استلام الموقع</em> في تبويب الخطابات.</li>
+              <li><strong>مرحلة التوريد والتنفيذ:</strong> إصدار <em>أوامر الشراء</em> للخرسانة والحديد ومواد التشطيب وتأكيد استلامها بالموقع.</li>
+              <li><strong>مرحلة الفوترة والتحصيل:</strong> رفع <em>المستخلصات الدورية</em> حسب نسبة الإنجاز الفعلية واعتمادها لتحديث التدفقات النقدية في لوحة القيادة.</li>
+            </ol>
+          </article>
+
+          <!-- Chapter 4 -->
+          <article id="chap-faq" class="guide-card scroll-mt-36 bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <h3 class="text-base sm:text-lg font-black text-brand-navy border-b border-slate-100 pb-2">4. الأسئلة الشائعة ونصائح الاستخدام الاحترافي</h3>
+            <div class="space-y-2.5 text-xs sm:text-sm">
+              <div class="p-3 bg-slate-50 rounded-xl">
+                <p class="font-extrabold text-brand-navy">س: كيف أصدر عرض سعر نظيف بدون أزرار أو قوائم للعميل؟</p>
+                <p class="text-slate-600 mt-1">ج: انتقل إلى تبويب <strong>(جدول الكميات والتسعير)</strong> واضغط على زر <strong>(طباعة عرض السعر)</strong>؛ سيقوم النظام تلقائياً بإخفاء جميع أزرار التحكم والقوائم الجانبية وتنسيق الجدول للطباعة أو الحفظ بصيغة PDF.</p>
+              </div>
+              <div class="p-3 bg-slate-50 rounded-xl">
+                <p class="font-extrabold text-brand-navy">س: هل يمكنني استعادة البيانات الافتراضية للمؤسسة في أي وقت؟</p>
+                <p class="text-slate-600 mt-1">ج: نعم، يمكنك الضغط على زر إعادة الضبط أدناه لمسح التعديلات التجريبية واستعادة بيانات المشاريع الافتراضية لمؤسسة بنتن للمقاولات.</p>
+                <button onclick="resetDemoData()" class="mt-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg no-print">إعادة ضبط البيانات الافتراضية</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: Add Project -->
+  <div id="projectModal" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-black text-brand-navy">إضافة مشروع مقاولات جديد</h3>
+        <button onclick="closeModal('projectModal')" class="text-slate-400 hover:text-slate-700 font-black">✕</button>
+      </div>
+      <form onsubmit="submitProject(event)" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">اسم المشروع</label>
+          <input type="text" id="pName" required placeholder="مثال: مشروع تشطيب برج الأعمال - جدة" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">تصنيف المشروع</label>
+            <select id="pType" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+              <option value="إنشاءات عظم">إنشاءات عظم</option>
+              <option value="تشطيبات فاخرة">تشطيبات فاخرة</option>
+              <option value="إزالة وهدم">إزالة وهدم</option>
+              <option value="بنية تحتية">بنية تحتية</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">قيمة العقد (ر.س)</label>
+            <input type="number" id="pBudget" required value="3500000" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">الموقع / المدينة</label>
+            <input type="text" id="pLocation" required placeholder="حي الشاطئ - جدة" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">المهندس المشرف</label>
+            <input type="text" id="pEngineer" required placeholder="م. عبدالرحمن بنتن" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-brand-gold hover:bg-brand-bronze text-white font-extrabold py-2.5 rounded-xl shadow transition">حفظ وإدراج المشروع</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Add Certificate / Variation -->
+  <div id="certModal" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-black text-brand-navy">إصدار مستخلص مالي أو أمر تغييري</h3>
+        <button onclick="closeModal('certModal')" class="text-slate-400 hover:text-slate-700 font-black">✕</button>
+      </div>
+      <form onsubmit="submitCert(event)" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">المشروع</label>
+          <select id="cProject" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">نوع المستند</label>
+            <select id="cType" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+              <option value="مستخلص جاري">مستخلص جاري</option>
+              <option value="مستخلص ختامي">مستخلص ختامي</option>
+              <option value="أمر تغييري (VO)">أمر تغييري (VO)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">نسبة الإنجاز (%)</label>
+            <input type="number" id="cProgress" value="65" min="1" max="100" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">القيمة الإجمالية للأعمال المنجزة (ر.س)</label>
+          <input type="number" id="cAmount" value="850000" min="1000" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+        </div>
+        <button type="submit" class="w-full bg-brand-gold hover:bg-brand-bronze text-white font-extrabold py-2.5 rounded-xl shadow transition">إصدار المستخلص</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add Purchase Order -->
+  <div id="poModal" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-black text-brand-navy">إصدار أمر شراء مواد بناء (PO)</h3>
+        <button onclick="closeModal('poModal')" class="text-slate-400 hover:text-slate-700 font-black">✕</button>
+      </div>
+      <form onsubmit="submitPo(event)" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">المادة / المعدة المطلوبة</label>
+          <input type="text" id="poItem" required placeholder="مثال: 150 م³ خرسانة جاهزة عيار 400" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">المورد المعتمد</label>
+          <input type="text" id="poSupplier" required value="شركة اليمامة لمواد البناء" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">المشروع المستلم</label>
+            <select id="poProject" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">القيمة الإجمالية (ر.س)</label>
+            <input type="number" id="poAmount" required value="39750" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-brand-navy hover:bg-brand-slate text-white font-extrabold py-2.5 rounded-xl shadow transition">اعتماد أمر الشراء</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Add Official Letter -->
+  <div id="letterModal" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-black text-brand-navy">إنشاء خطاب رسمي أو مهلة تعاقدية</h3>
+        <button onclick="closeModal('letterModal')" class="text-slate-400 hover:text-slate-700 font-black">✕</button>
+      </div>
+      <form onsubmit="submitLetter(event)" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">موضوع الخطاب</label>
+          <input type="text" id="lTitle" required placeholder="مثال: طلب اعتماد عينات الرخام والواجهات" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">المشروع</label>
+            <select id="lProject" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">المهلة المتبقية (أيام)</label>
+            <input type="number" id="lDays" value="5" min="1" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">نص الخطاب الرسمي</label>
+          <textarea id="lBody" rows="3" required placeholder="اكتب نص المراسلة الرسمية الموجهة للمالك أو الاستشاري..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"></textarea>
+        </div>
+        <button type="submit" class="w-full bg-brand-gold hover:bg-brand-bronze text-white font-extrabold py-2.5 rounded-xl shadow transition">حفظ ومعاينة الخطاب</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER (التذييل الرسمي) ==================== -->
+  <footer class="bg-brand-navy text-white border-t-2 border-brand-gold mt-10 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+      <!-- Brand Identity & Logo -->
+      <div class="flex items-center gap-3">
+        <svg class="w-12 h-12 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="108" height="108" rx="24" fill="#1E293B" stroke="#D97706" stroke-width="3.5"/>
+          <path d="M22 92H98" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+          <path d="M32 92V44L48 34V92H32Z" fill="#0F172A" stroke="#F8FAFC" stroke-width="2"/>
+          <path d="M52 92V26L72 38V92H52Z" fill="#D97706"/>
+          <path d="M76 92V52L90 44V92H76Z" fill="#0F172A" stroke="#D97706" stroke-width="2"/>
+          <circle cx="88" cy="28" r="13" fill="#0F172A" stroke="#D97706" stroke-width="2"/>
+          <text x="88" y="33" text-anchor="middle" fill="#F8FAFC" font-size="14" font-weight="900" font-family="Cairo, sans-serif">B</text>
+        </svg>
+        <div>
+          <h4 class="text-lg font-black text-white">بنتن للمقاولات</h4>
+          <p class="text-xs font-extrabold tracking-widest text-brand-gold" dir="ltr">BANTAN CONTRACTING</p>
+          <p class="text-xs text-slate-400 mt-1">الإنشاءات المعمارية • التشطيبات الفاخرة • أعمال الإزالة والهدم</p>
+        </div>
+      </div>
+
+      <!-- Quick Navigation -->
+      <div class="text-xs text-slate-300 space-y-1.5">
+        <p class="font-extrabold text-amber-400 text-sm mb-2">أقسام المنظومة الهندسية</p>
+        <div class="flex flex-wrap gap-x-4 gap-y-1.5">
+          <button onclick="switchTab('projects')" class="hover:text-white">المشاريع والمواقع</button>
+          <button onclick="switchTab('boq')" class="hover:text-white">جدول الكميات والتسعير</button>
+          <button onclick="switchTab('certificates')" class="hover:text-white">المستخلصات</button>
+          <button onclick="switchTab('procurement')" class="hover:text-white">المشتريات</button>
+          <button onclick="switchTab('guide')" class="hover:text-white">دليل المستخدم</button>
+        </div>
+      </div>
+
+      <!-- Corporate Info -->
+      <div class="text-xs text-slate-400 md:text-left space-y-1">
+        <p class="text-white font-bold">الإدارة الهندسية والمشاريع — المملكة العربية السعودية</p>
+        <p>جدة • الرياض • مكة المكرمة</p>
+        <p class="text-slate-500 pt-1">© 2026 مؤسسة بنتن للمقاولات (Bantan Contracting). جميع الحقوق محفوظة.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC & LOCALSTORAGE ==================== -->
+  <script>
+    const STORAGE_KEY = 'bantan_contracting_erp_v1';
+
+    const defaultState = {
+      projects: [
+        { id: 'PRJ-01', name: 'مشروع فيلا سكنية فاخرة بحي الشاطئ - جدة', type: 'إنشاءات عظم', budget: 4850000, spent: 3150000, progress: 68, location: 'جدة - حي الشاطئ', engineer: 'م. طارق بنتن', status: 'جاري التنفيذ' },
+        { id: 'PRJ-02', name: 'مشروع تشطيب برج إداري وتجاري - طريق الملك', type: 'تشطيبات فاخرة', budget: 8200000, spent: 4920000, progress: 62, location: 'جدة - طريق الملك عبدالعزيز', engineer: 'م. سامي الحربي', status: 'جاري التنفيذ' },
+        { id: 'PRJ-03', name: 'مشروع إزالة وتأهيل موقع مجمع تجاري قديم', type: 'إزالة وهدم', budget: 2100000, spent: 1850000, progress: 90, location: 'مكة المكرمة - العزيزية', engineer: 'م. فهد الدوسري', status: 'مرحلة التسليم' },
+        { id: 'PRJ-04', name: 'أعمال البنية التحتية وشبكات المياه لمخطط النخيل', type: 'بنية تحتية', budget: 4300000, spent: 1900000, progress: 45, location: 'الرياض - حي النرجس', engineer: 'م. نورة القحطاني', status: 'جاري التنفيذ' }
+      ],
+      boq: [
+        { id: 1, project: 'PRJ-03', desc: 'هدم وإزالة مباني خرسانية مسلحة شاملة القواعد وترحيل المخلفات للمردم المعتمد', cat: 'إزالة وهدم', unit: 'م³', qty: 1800, price: 95 },
+        { id: 2, project: 'PRJ-01', desc: 'توريد وصب خرسانة جاهزة مقاومة للكبريتات عيار 400 نيوتن للقواعد والأعمدة', cat: 'حفر وخرسانة', unit: 'م³', qty: 950, price: 290 },
+        { id: 3, project: 'PRJ-01', desc: 'أعمال مباني بلوك بركاني معزول مقاس 20×20×40 سم مع الشبك والزوايا', cat: 'مباني ولياسة', unit: 'م²', qty: 2400, price: 78 },
+        { id: 4, project: 'PRJ-02', desc: 'توريد وتركيب رخام كريم مارفل إسباني نخب أول للأرضيات والمداخل مع الجلي', cat: 'تشطيبات ودهانات', unit: 'م²', qty: 1650, price: 390 },
+        { id: 5, project: 'PRJ-02', desc: 'تأسيس وتمديد شبكات التكييف المخفي والسباكة الحرارية PPR مع الاختبار', cat: 'كهرباء وسباكة', unit: 'مقطوعية', qty: 1, price: 480000 }
+      ],
+      certs: [
+        { id: 'CERT-104', project: 'مشروع تشطيب برج إداري وتجاري', type: 'مستخلص جاري #4', progress: 62, amount: 2400000, status: 'معتمد' },
+        { id: 'CERT-103', project: 'مشروع فيلا سكنية بحي الشاطئ', type: 'مستخلص جاري #3', progress: 68, amount: 1450000, status: 'معتمد' },
+        { id: 'VO-012', project: 'مشروع إزالة وتأهيل موقع تجاري', type: 'أمر تغييري (VO)', progress: 90, amount: 380000, status: 'بانتظار الاعتماد' }
+      ],
+      pos: [
+        { id: 'PO-501', item: 'خرسانة جاهزة عيار 400 (220 م³)', supplier: 'مصنع اليمامة للخرسانة', project: 'فيلا حي الشاطئ', amount: 58300, status: 'تم الاستلام بالموقع' },
+        { id: 'PO-502', item: 'رخام كريم مارفل إسباني (600 م²)', supplier: 'معرض الرخام المعماري', project: 'برج طريق الملك', amount: 204000, status: 'قيد التوريد' },
+        { id: 'PO-503', item: 'حفار بوكلين بمطرقة تكسير (10 أيام)', supplier: 'مؤسسة المعدات الثقيلة', project: 'إزالة موقع تجاري', amount: 14500, status: 'تم الاستلام بالموقع' }
+      ],
+      letters: [
+        { id: 'LTR-201', title: 'محضر استلام موقع وبدء أعمال التنفيذ', project: 'مشروع فيلا سكنية بحي الشاطئ', daysLeft: 14, body: 'السادة / مكتب الاستشارات الهندسية المحترمين،،، تحية طيبة وبعد،، نفيدكم نحن مؤسسة بنتن للمقاولات (Bantan Contracting) باستلام موقع المشروع جاهزاً وخالياً من العوائق، وقد تم البدء في أعمال التجهيز والرفع المساحي وفق الجدول الزمني المعتمد.' },
+        { id: 'LTR-202', title: 'إشعار مهلة اعتماد عينات التشطيبات والرخام', project: 'مشروع تشطيب برج إداري وتجاري', daysLeft: 3, body: 'السادة / ممثلي المالك المحترمين،،، نأمل التكرم باعتماد عينات الرخام والأسقف الجبسية المرفوعة إليكم خلال 3 أيام عمل لضمان عدم تأثر الجدول الزمني للتوريد والتركيب.' },
+        { id: 'LTR-203', title: 'تصريح إغلاق وإخلاء موقع أعمال الإزالة والهدم', project: 'مشروع إزالة وتأهيل موقع تجاري', daysLeft: 5, body: 'السادة / الاستشاري المشرف المحترمين،،، نفيدكم بإتمام أعمال الهدم وترحيل الأنقاض بنسبة 90% وتطبيق كافة اشتراطات السلامة ورش المياه، ونطلب تحديد موعد المعاينة للاستلام الابتدائي.' }
+      ]
+    };
+
+    let appState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultState));
+    let currentProjFilter = 'all';
+    let globalProjectFilter = 'all';
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function showToast(msg, icon = '✅') {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').innerText = msg;
+      document.getElementById('toastIcon').innerText = icon;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      const btn = document.getElementById('btn-' + tab);
+      if (btn) btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function populateProjectDropdowns() {
+      const globalSel = document.getElementById('globalProjectSelect');
+      const boqSel = document.getElementById('boqProjectSelect');
+      const modalSels = ['cProject', 'poProject', 'lProject'];
+
+      globalSel.innerHTML = `<option value="all" class="bg-brand-navy">جميع مشاريع مؤسسة بنتن للمقاولات (${appState.projects.length})</option>` +
+        appState.projects.map(p => `<option value="${p.id}" class="bg-brand-navy">${p.name}</option>`).join('');
+
+      boqSel.innerHTML = `<option value="all">جميع المشاريع (المقايسة المجمعة)</option>` +
+        appState.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+
+      modalSels.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.innerHTML = appState.projects.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+        }
+      });
+    }
+
+    function filterByGlobalProject() {
+      globalProjectFilter = document.getElementById('globalProjectSelect').value;
+      renderAll();
+      showToast(globalProjectFilter === 'all' ? 'عرض جميع مشاريع المؤسسة' : 'تمت تصفية البيانات حسب المشروع المختار', '🏗️');
+    }
+
+    // Render Dashboard
+    function renderDashboard() {
+      const projs = globalProjectFilter === 'all'
+        ? appState.projects
+        : appState.projects.filter(p => p.id === globalProjectFilter);
+
+      const totalBudget = projs.reduce((s, p) => s + Number(p.budget), 0);
+      const approvedCerts = appState.certs.filter(c => c.status === 'معتمد').reduce((s, c) => s + Number(c.amount), 0);
+      const urgentCount = appState.letters.filter(l => l.daysLeft <= 7).length;
+
+      document.getElementById('kpiProjectsCount').innerHTML = `${projs.length} <span class="text-xs font-bold text-slate-500">مشاريع</span>`;
+      document.getElementById('kpiTotalContracts').innerHTML = `${totalBudget.toLocaleString()} <span class="text-xs font-bold text-slate-500">ر.س</span>`;
+      document.getElementById('kpiApprovedCerts').innerHTML = `${approvedCerts.toLocaleString()} <span class="text-xs font-bold text-slate-500">ر.س</span>`;
+      document.getElementById('kpiUrgentDeadlines').innerHTML = `${urgentCount} <span class="text-xs font-bold text-slate-500">تنبيهات</span>`;
+
+      document.getElementById('dashboardProgressList').innerHTML = projs.map(p => {
+        const spentPct = Math.min(100, Math.round((p.spent / p.budget) * 100));
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <span class="text-[11px] font-extrabold bg-brand-navy text-white px-2 py-0.5 rounded-md ml-1.5">${p.type}</span>
+                <span class="font-extrabold text-xs sm:text-sm text-brand-navy">${p.name}</span>
+              </div>
+              <span class="text-xs font-black text-brand-gold">${p.budget.toLocaleString()} ر.س</span>
+            </div>
+            <div class="space-y-1 text-[11px] font-bold">
+              <div class="flex justify-between text-emerald-700"><span>نسبة الإنجاز الهندسي: ${p.progress}%</span><span>الصرف المالي: ${spentPct}%</span></div>
+              <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden flex">
+                <div class="bg-emerald-500 h-full" style="width: ${p.progress}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('dashboardDeadlinesList').innerHTML = appState.letters.slice(0, 3).map(l => `
+        <div onclick="switchTab('letters')" class="p-3 rounded-xl border ${l.daysLeft <= 5 ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'} cursor-pointer hover:shadow-xs transition">
+          <div class="flex justify-between items-center">
+            <span class="font-extrabold text-brand-navy">${l.title}</span>
+            <span class="${l.daysLeft <= 5 ? 'bg-rose-600 text-white' : 'bg-brand-gold text-white'} text-[10px] font-black px-2 py-0.5 rounded-full shrink-0">باقي ${l.daysLeft} يوم</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">${l.project}</p>
+        </div>
+      `).join('');
+    }
+
+    // Render Projects
+    function filterProjects(cat, btn) {
+      currentProjFilter = cat;
+      document.querySelectorAll('.proj-cat-btn').forEach(b => {
+        b.classList.remove('bg-brand-navy', 'text-white');
+        b.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+      });
+      btn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+      btn.classList.add('bg-brand-navy', 'text-white');
+      renderProjects();
+    }
+
+    function renderProjects() {
+      const list = appState.projects.filter(p => {
+        const matchGlobal = globalProjectFilter === 'all' || p.id === globalProjectFilter;
+        const matchCat = currentProjFilter === 'all' || p.type === currentProjFilter;
+        return matchGlobal && matchCat;
+      });
+
+      document.getElementById('projectsGrid').innerHTML = list.map(p => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between space-y-4 hover:shadow-md transition">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="bg-amber-50 text-brand-bronze border border-amber-200 text-xs font-extrabold px-2.5 py-1 rounded-lg">${p.type}</span>
+              <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-full">${p.status}</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-brand-navy">${p.name}</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 pt-1">
+              <p>📍 الموقع: <strong class="text-brand-navy">${p.location}</strong></p>
+              <p>👷 المشرف: <strong class="text-brand-navy">${p.engineer}</strong></p>
+              <p>💰 الميزانية: <strong class="text-brand-gold">${p.budget.toLocaleString()} ر.س</strong></p>
+              <p>📉 المنصرف: <strong class="text-slate-800">${p.spent.toLocaleString()} ر.س</strong></p>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-3 border-t border-slate-100">
+            <div class="flex justify-between text-xs font-extrabold">
+              <span>نسبة الإنجاز الحالية</span>
+              <span class="text-brand-gold">${p.progress}%</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+              <div class="bg-brand-gold h-full transition-all" style="width: ${p.progress}%"></div>
+            </div>
+            <div class="flex justify-between items-center pt-2 no-print">
+              <button onclick="boostProjectProgress('${p.id}')" class="bg-brand-navy hover:bg-brand-slate text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">+ تحديث الإنجاز 5%</button>
+              <button onclick="switchTab('boq')" class="text-xs font-extrabold text-brand-bronze hover:underline">عرض المقايسة ←</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function boostProjectProgress(id) {
+      const p = appState.projects.find(x => x.id === id);
+      if (p) {
+        p.progress = Math.min(100, p.progress + 5);
+        if (p.progress === 100) p.status = 'مكتمل ومسلّم';
+        saveState();
+        renderAll();
+        showToast(`تم تحديث نسبة إنجاز (${p.name}) إلى ${p.progress}%`);
+      }
+    }
+
+    // Render BOQ
+    function renderBoqTable() {
+      const sel = document.getElementById('boqProjectSelect').value;
+      const items = sel === 'all' ? appState.boq : appState.boq.filter(b => b.project === sel);
+      let sub = 0;
+
+      document.getElementById('boqTableBody').innerHTML = items.map((item, idx) => {
+        const lineTotal = item.qty * item.price;
+        sub += lineTotal;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-extrabold text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-4 font-bold text-brand-navy">${item.desc}</td>
+            <td class="py-3 px-4"><span class="bg-slate-100 text-brand-navy text-xs font-bold px-2 py-0.5 rounded">${item.cat}</span></td>
+            <td class="py-3 px-4 font-bold">${item.unit}</td>
+            <td class="py-3 px-4 font-extrabold">${item.qty.toLocaleString()}</td>
+            <td class="py-3 px-4 font-bold">${item.price.toLocaleString()}</td>
+            <td class="py-3 px-4 font-black text-brand-navy">${lineTotal.toLocaleString()}</td>
+            <td class="py-3 px-4 no-print">
+              <button onclick="deleteBoq(${item.id})" class="text-rose-600 hover:text-rose-800 font-black text-xs">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const vat = sub * 0.15;
+      const grand = sub + vat;
+      document.getElementById('boqSubTotal').innerText = sub.toLocaleString(undefined, { minimumFractionDigits: 2 }) + ' ر.س';
+      document.getElementById('boqVat').innerText = vat.toLocaleString(undefined, { minimumFractionDigits: 2 }) + ' ر.س';
+      document.getElementById('boqGrandTotal').innerText = grand.toLocaleString(undefined, { minimumFractionDigits: 2 }) + ' ر.س';
+    }
+
+    function addBoqItem(e) {
+      e.preventDefault();
+      const selProj = document.getElementById('boqProjectSelect').value;
+      appState.boq.push({
+        id: Date.now(),
+        project: selProj === 'all' ? 'PRJ-01' : selProj,
+        desc: document.getElementById('boqDesc').value,
+        cat: document.getElementById('boqCat').value,
+        unit: document.getElementById('boqUnit').value,
+        qty: Number(document.getElementById('boqQty').value),
+        price: Number(document.getElementById('boqPrice').value)
+      });
+      document.getElementById('boqDesc').value = '';
+      saveState();
+      renderBoqTable();
+      showToast('تمت إضافة البند إلى جدول الكميات والتسعير');
+    }
+
+    function deleteBoq(id) {
+      appState.boq = appState.boq.filter(x => x.id !== id);
+      saveState();
+      renderBoqTable();
+      showToast('تم حذف البند من المقايسة', '🗑️');
+    }
+
+    // Render Certificates
+    function renderCerts() {
+      document.getElementById('certsTableBody').innerHTML = appState.certs.map(c => {
+        const retention = Math.round(c.amount * 0.10);
+        const net = c.amount - retention;
+        const isApproved = c.status === 'معتمد';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3.5 px-4 font-black text-brand-navy">${c.id}</td>
+            <td class="py-3.5 px-4 font-bold">${c.project}</td>
+            <td class="py-3.5 px-4 font-semibold">${c.type}</td>
+            <td class="py-3.5 px-4 font-extrabold text-brand-gold">${c.progress}%</td>
+            <td class="py-3.5 px-4 font-bold">${c.amount.toLocaleString()} ر.س</td>
+            <td class="py-3.5 px-4 text-rose-600 font-bold">-${retention.toLocaleString()} ر.س</td>
+            <td class="py-3.5 px-4 font-black text-emerald-700">${net.toLocaleString()} ر.س</td>
+            <td class="py-3.5 px-4">
+              <span class="${isApproved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} text-xs font-extrabold px-2.5 py-1 rounded-full">${c.status}</span>
+            </td>
+            <td class="py-3.5 px-4 no-print">
+              ${!isApproved
+                ? `<button onclick="approveCert('${c.id}')" class="bg-brand-gold text-white text-xs font-extrabold px-3 py-1.5 rounded-lg hover:bg-brand-bronze">اعتماد المستخلص</button>`
+                : `<span class="text-xs text-slate-400 font-bold">مُعتمد مالياً ✓</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function approveCert(id) {
+      const c = appState.certs.find(x => x.id === id);
+      if (c) {
+        c.status = 'معتمد';
+        saveState();
+        renderAll();
+        showToast(`تم اعتماد المستخلص (${id}) وتحديث المؤشرات المالية`);
+      }
+    }
+
+    // Render Procurement
+    function renderProcurement() {
+      document.getElementById('poTableBody').innerHTML = appState.pos.map(po => {
+        const received = po.status === 'تم الاستلام بالموقع';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-black text-brand-navy">${po.id}</td>
+            <td class="py-3 px-4 font-bold">${po.item}</td>
+            <td class="py-3 px-4 text-slate-600 font-semibold">${po.supplier}</td>
+            <td class="py-3 px-4 font-bold">${po.project}</td>
+            <td class="py-3 px-4 font-black text-brand-gold">${po.amount.toLocaleString()} ر.س</td>
+            <td class="py-3 px-4">
+              <span class="${received ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} text-xs font-extrabold px-2.5 py-1 rounded-full">${po.status}</span>
+            </td>
+            <td class="py-3 px-4 no-print">
+              ${!received
+                ? `<button onclick="receivePo('${po.id}')" class="bg-brand-navy text-white text-xs font-bold px-3 py-1 rounded-lg">تأكيد الاستلام</button>`
+                : `<span class="text-xs text-emerald-700 font-bold">سند موقع ✓</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function quickPo(itemName, unitPrice) {
+      const newPo = {
+        id: 'PO-' + Math.floor(504 + Math.random() * 400),
+        item: itemName + ' (توريد عاجل)',
+        supplier: 'مورد معتمد — بنتن للمقاولات',
+        project: appState.projects[0]?.name || 'مشروع عام',
+        amount: unitPrice * 10,
+        status: 'قيد التوريد'
+      };
+      appState.pos.unshift(newPo);
+      saveState();
+      renderProcurement();
+      showToast(`تم إنشاء أمر الشراء ${newPo.id} لـ (${itemName})`);
+    }
+
+    function receivePo(id) {
+      const po = appState.pos.find(x => x.id === id);
+      if (po) {
+        po.status = 'تم الاستلام بالموقع';
+        saveState();
+        renderProcurement();
+        showToast(`تم إصدار سند استلام الموقع لأمر الشراء ${id}`);
+      }
+    }
+
+    // Render Letters
+    function renderLetters() {
+      document.getElementById('lettersListContainer').innerHTML = appState.letters.map((l, idx) => `
+        <div onclick="previewLetter(${idx})" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 hover:border-brand-gold cursor-pointer transition space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-brand-navy">${l.id} • ${l.title}</span>
+            <span class="${l.daysLeft <= 5 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-brand-bronze'} text-xs font-extrabold px-2.5 py-0.5 rounded-full">مهلة متبقية: ${l.daysLeft} أيام</span>
+          </div>
+          <p class="text-xs text-slate-500 font-bold">المشروع: ${l.project}</p>
+          <p class="text-xs text-slate-600 line-clamp-2">${l.body}</p>
+        </div>
+      `).join('');
+    }
+
+    function previewLetter(idx) {
+      const l = appState.letters[idx];
+      if (!l) return;
+      document.getElementById('letterPreviewContent').innerHTML = `
+        <p class="font-extrabold text-brand-navy">رقم المراسلة: ${l.id} | المشروع: ${l.project}</p>
+        <p class="font-extrabold text-brand-bronze">الموضوع: ${l.title}</p>
+        <p>${l.body}</p>
+        <p class="pt-3 font-extrabold text-brand-navy">وتفضلوا بقبول فائق الاحترام والتقدير،،،</p>
+        <p class="text-brand-bronze font-bold">إدارة المشاريع — بنتن للمقاولات (Bantan Contracting)</p>
+      `;
+    }
+
+    // Modals Handlers
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function submitProject(e) {
+      e.preventDefault();
+      const newProj = {
+        id: 'PRJ-' + Math.floor(10 + Math.random() * 89),
+        name: document.getElementById('pName').value,
+        type: document.getElementById('pType').value,
+        budget: Number(document.getElementById('pBudget').value),
+        spent: 0,
+        progress: 5,
+        location: document.getElementById('pLocation').value,
+        engineer: document.getElementById('pEngineer').value,
+        status: 'جاري التنفيذ'
+      };
+      appState.projects.unshift(newProj);
+      saveState();
+      populateProjectDropdowns();
+      renderAll();
+      closeModal('projectModal');
+      switchTab('projects');
+      showToast(`تمت إضافة (${newProj.name}) بنجاح`);
+    }
+
+    function submitCert(e) {
+      e.preventDefault();
+      const newCert = {
+        id: 'CERT-' + Math.floor(105 + Math.random() * 800),
+        project: document.getElementById('cProject').value,
+        type: document.getElementById('cType').value,
+        progress: Number(document.getElementById('cProgress').value),
+        amount: Number(document.getElementById('cAmount').value),
+        status: 'بانتظار الاعتماد'
+      };
+      appState.certs.unshift(newCert);
+      saveState();
+      renderAll();
+      closeModal('certModal');
+      switchTab('certificates');
+      showToast(`تم إصدار المستند المالي ${newCert.id}`);
+    }
+
+    function submitPo(e) {
+      e.preventDefault();
+      const newPo = {
+        id: 'PO-' + Math.floor(510 + Math.random() * 400),
+        item: document.getElementById('poItem').value,
+        supplier: document.getElementById('poSupplier').value,
+        project: document.getElementById('poProject').value,
+        amount: Number(document.getElementById('poAmount').value),
+        status: 'قيد التوريد'
+      };
+      appState.pos.unshift(newPo);
+      saveState();
+      renderProcurement();
+      closeModal('poModal');
+      switchTab('procurement');
+      showToast(`تم إصدار أمر الشراء ${newPo.id}`);
+    }
+
+    function submitLetter(e) {
+      e.preventDefault();
+      const newL = {
+        id: 'LTR-' + Math.floor(205 + Math.random() * 700),
+        title: document.getElementById('lTitle').value,
+        project: document.getElementById('lProject').value,
+        daysLeft: Number(document.getElementById('lDays').value),
+        body: document.getElementById('lBody').value
+      };
+      appState.letters.unshift(newL);
+      saveState();
+      renderAll();
+      previewLetter(0);
+      closeModal('letterModal');
+      switchTab('letters');
+      showToast(`تم حفظ الخطاب الرسمي ${newL.id}`);
+    }
+
+    // Guide Controls
+    function toggleMobileToc() {
+      const list = document.getElementById('guideTocList');
+      const arrow = document.getElementById('tocArrow');
+      list.classList.toggle('hidden');
+      arrow.innerText = list.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    function closeMobileToc() {
+      if (window.innerWidth < 1024) {
+        document.getElementById('guideTocList').classList.add('hidden');
+        document.getElementById('tocArrow').innerText = '▼';
+      }
+    }
+
+    function searchGuide() {
+      const q = document.getElementById('guideSearchInput').value.trim().toLowerCase();
+      document.querySelectorAll('.guide-card').forEach(card => {
+        card.style.display = card.innerText.toLowerCase().includes(q) ? 'block' : 'none';
+      });
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = JSON.parse(JSON.stringify(defaultState));
+      populateProjectDropdowns();
+      renderAll();
+      showToast('تمت استعادة البيانات الافتراضية لمؤسسة بنتن للمقاولات', '🔄');
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderProjects();
+      renderBoqTable();
+      renderCerts();
+      renderProcurement();
+      renderLetters();
+    }
+
+    // Initialize Application
+    populateProjectDropdowns();
+    renderAll();
+  </script>
+</body>
+</html>
